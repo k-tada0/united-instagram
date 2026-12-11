@@ -85,7 +85,7 @@ slides.append(page('''<div class="wrap compact"><div class="num">05 ─ 選ば�
 slides.append(page('''<div class="wrap" style="justify-content:center;text-align:center">
 <div class="num">CONTACT</div>
 <h2 style="font-size:72px">まずは<br><span class="grad">無料デモ</span>で<br>体感してください</h2>
-<p class="lead" style="margin-bottom:50px">全国対応・年間3,000件の施行実績<br>改修不要、写真1枚から設計できます</p>
+<p class="lead" style="margin-bottom:50px">全国対応・年間3,000件の施行実績<br>大規模な改修は不要、写真1枚から設計できます</p>
 <div class="card" style="padding:40px"><b style="font-size:40px">資料請求・無料相談は</b><span style="font-size:34px">お電話・DM・HPのお問い合わせから</span>
 <div style="font-size:52px;font-weight:900;margin-top:20px" class="grad">☎ 0120-61-0560</div></div>
 <p style="font-size:30px;color:#8fa3d6;margin-top:20px">株式会社ユナイテッド｜united.jp.net</p>
