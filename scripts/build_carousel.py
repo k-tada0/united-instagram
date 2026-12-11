@@ -1,6 +1,7 @@
 import base64, subprocess, sys, os
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
-photo = base64.b64encode(open('/tmp/ig/assets/p1.jpg','rb').read()).decode()
+HERE = os.path.dirname(os.path.abspath(__file__))
+photo = base64.b64encode(open(os.path.join(HERE,'..','assets','cover_bridal.jpg'),'rb').read()).decode()
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1350px;overflow:hidden}
@@ -85,13 +86,13 @@ slides.append(page('''<div class="wrap" style="justify-content:center;text-align
 <div class="num">CONTACT</div>
 <h2 style="font-size:72px">まずは<br><span class="grad">無料デモ</span>で<br>体感してください</h2>
 <p class="lead" style="margin-bottom:50px">全国対応・年間3,000件の施行実績<br>改修不要、写真1枚から設計できます</p>
-<div class="card" style="padding:40px"><b style="font-size:40px">資料請求・無料相談は</b><span style="font-size:34px">プロフィールのリンクから</span>
+<div class="card" style="padding:40px"><b style="font-size:40px">資料請求・無料相談は</b><span style="font-size:34px">お電話・DM・HPのお問い合わせから</span>
 <div style="font-size:52px;font-weight:900;margin-top:20px" class="grad">☎ 0120-61-0560</div></div>
 <p style="font-size:30px;color:#8fa3d6;margin-top:20px">株式会社ユナイテッド｜united.jp.net</p>
 </div>''',7,T,last=True))
 for i,h in enumerate(slides,1):
-    f=f'/tmp/ig/src/s{i}.html'; open(f,'w').write(h)
+    f=os.path.join(out,f'_s{i}.html'); open(f,'w').write(h)
     png=os.path.join(out,f'{i:02d}.png')
     subprocess.run(['google-chrome','--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',
       '--window-size=1080,1350',f'--screenshot={png}','--virtual-time-budget=3000',f'file://{f}'],check=True,capture_output=True)
-    print(png)
+    os.remove(f); print(png)
