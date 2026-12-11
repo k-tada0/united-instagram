@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Instagram へカルーセル投稿する（Instagram API with Instagram Login）。
+"""Instagram へカルーセル投稿する（Instagram API・統合ログイン / graph.facebook.com）。
 
 使い方:
   python3 scripts/publish.py posts/01-zero-cost            # 確認だけ（投稿しない）
@@ -7,14 +7,14 @@
 
 環境変数:
   IG_ACCESS_TOKEN  Instagram のアクセストークン（必須）
-  IG_USER_ID       Instagram のユーザーID（省略時は /me から取得）
-  IG_API_VERSION   API バージョン（既定 v23.0）
+  IG_USER_ID       Instagram のユーザーID（省略時は /me/assigned_instagram_accounts から取得）
+  IG_API_VERSION   API バージョン（既定 v26.0）
   IMAGE_BASE_URL   画像の公開URLの先頭（既定 GitHub raw の main ブランチ）
 """
 import json, os, sys, time, urllib.parse, urllib.request
 
-VER = os.environ.get("IG_API_VERSION", "v23.0")
-API = f"https://graph.instagram.com/{VER}"
+VER = os.environ.get("IG_API_VERSION", "v26.0")
+API = f"https://graph.facebook.com/{VER}"
 BASE = os.environ.get("IMAGE_BASE_URL",
     "https://raw.githubusercontent.com/k-tada0/united-instagram/main")
 
@@ -57,7 +57,12 @@ def main():
     if not do_publish:
         print("確認のみ（--publish を付けると投稿します）")
         return
-    uid = os.environ.get("IG_USER_ID") or call("GET", "me", fields="user_id")["user_id"]
+    uid = os.environ.get("IG_USER_ID")
+    if not uid:
+        accts = call("GET", "me/assigned_instagram_accounts", fields="id,username")["data"]
+        acct = next(a for a in accts if a.get("username") == "united_jp")
+        uid = acct["id"]
+    print("投稿先:", uid)
     children = []
     for u in urls:
         c = call("POST", f"{uid}/media", image_url=u, is_carousel_item="true")["id"]
