@@ -11,7 +11,7 @@
   IG_API_VERSION   API バージョン（既定 v26.0）
   IMAGE_BASE_URL   画像の公開URLの先頭（既定 GitHub raw の main ブランチ）
 """
-import json, os, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 
 VER = os.environ.get("IG_API_VERSION", "v26.0")
 API = f"https://graph.facebook.com/{VER}"
@@ -54,6 +54,14 @@ def main():
         sys.exit("カルーセルは画像2〜20枚が必要です")
     print("画像:", *urls, sep="\n  ")
     print(f"キャプション: {len(caption)}文字")
+    tags = re.findall(r"[#＃]\S+", caption)
+    print(f"ハッシュタグ: {len(tags)}個", *tags)
+    if len(tags) > 5:
+        sys.exit("ハッシュタグは5個までです（Instagramの上限）")
+    alt_path = os.path.join(folder, "alt.txt")
+    alts = open(alt_path, encoding="utf-8").read().strip().splitlines() if os.path.exists(alt_path) else []
+    if alts:
+        print(f"代替テキスト: {len(alts)}枚分")
     if not do_publish:
         print("確認のみ（--publish を付けると投稿します）")
         return
@@ -64,8 +72,15 @@ def main():
         uid = acct["id"]
     print("投稿先:", uid)
     children = []
-    for u in urls:
-        c = call("POST", f"{uid}/media", image_url=u, is_carousel_item="true")["id"]
+    for i, u in enumerate(urls):
+        extra = {"alt_text": alts[i]} if i < len(alts) and alts[i].strip() else {}
+        try:
+            c = call("POST", f"{uid}/media", image_url=u, is_carousel_item="true", **extra)["id"]
+        except Exception as e:
+            if not extra:
+                raise
+            print("代替テキストなしで再試行:", e)
+            c = call("POST", f"{uid}/media", image_url=u, is_carousel_item="true")["id"]
         wait_ready(c); children.append(c); print("子コンテナ", c)
     parent = call("POST", f"{uid}/media", media_type="CAROUSEL",
                   children=",".join(children), caption=caption)["id"]
