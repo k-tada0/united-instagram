@@ -39,7 +39,8 @@ def mkdir(parent, name):
 
 def upload(folder, path, name=None):
     name = name or os.path.basename(path); body = open(path, "rb").read()
-    if len(body) > 20 * 1024 * 1024: sys.exit("20MBを超えるファイルは分割アップロードが必要です")
+    if len(body) > 20 * 1024 * 1024:
+        return upload_big(folder, name, body)
     b = uuid.uuid4().hex; parts = []
     for k, v in [("file_name", name), ("parent_type", "explorer"), ("parent_node", folder), ("size", str(len(body)))]:
         parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
@@ -47,6 +48,30 @@ def upload(folder, path, name=None):
     parts.append(f"--{b}--\r\n".encode())
     r = req("POST", "/drive/v1/files/upload_all", b"".join(parts), {"Content-Type": f"multipart/form-data; boundary={b}"})
     if r.get("code") != 0: sys.exit(f"upload失敗 {name}: {r}")
+    return r["data"]["file_token"]
+
+def _multipart(fields, blob):
+    b = uuid.uuid4().hex; parts = []
+    for k, v in fields:
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    parts.append(f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="file"\r\nContent-Type: application/octet-stream\r\n\r\n'.encode() + blob + b"\r\n")
+    parts.append(f"--{b}--\r\n".encode())
+    return b"".join(parts), {"Content-Type": f"multipart/form-data; boundary={b}"}
+
+def upload_big(folder, name, body):
+    """20MB超: upload_prepare → upload_part → upload_finish"""
+    r = req("POST", "/drive/v1/files/upload_prepare", json.dumps({"file_name": name, "parent_type": "explorer",
+            "parent_node": folder, "size": len(body)}).encode(), {"Content-Type": "application/json; charset=utf-8"})
+    if r.get("code") != 0: sys.exit(f"upload_prepare失敗 {name}: {r}")
+    d = r["data"]; uid, bs, n = d["upload_id"], d["block_size"], d["block_num"]
+    for i in range(n):
+        blob = body[i * bs:(i + 1) * bs]
+        data, h = _multipart([("upload_id", uid), ("seq", str(i)), ("size", str(len(blob)))], blob)
+        r = req("POST", "/drive/v1/files/upload_part", data, h)
+        if r.get("code") != 0: sys.exit(f"upload_part失敗 {i}: {r}")
+    r = req("POST", "/drive/v1/files/upload_finish", json.dumps({"upload_id": uid, "block_num": n}).encode(),
+            {"Content-Type": "application/json; charset=utf-8"})
+    if r.get("code") != 0: sys.exit(f"upload_finish失敗: {r}")
     return r["data"]["file_token"]
 
 def download(tok, dest):
