@@ -67,7 +67,7 @@
 - [x] 12 （2026-12-27 投稿 https://www.instagram.com/p/DhcxauyDdG7/）タッチパネルで誰でも簡単操作・遠隔でデータ入れ込み・遠隔メンテ
 - [x] 13 （2026-12-29 投稿 https://www.instagram.com/p/Dhh6_4rDU69/）導入事例（匿名）：老朽化した機材の刷新／チャペル映像の入れ替え
 - [ ] 14 導入までの流れ6ステップ（全国無料デモ）（2026-12-29 作成、OK済み・12/30 20時に投稿予約 posts/20-flow）
-- [ ] 15 婚姻届製作所との共同企画（年間1万組以上が購入）
+- [ ] 15 婚姻届製作所との共同企画（年間1万組以上が購入）（2026-12-30 作成、OK待ち posts/21-konintodoke）
 - [ ] 16 フューネラル演出（HP /service/funeral）
 - [x] R3 リール：和装の写真マッピング（夢燈籠、縦長・14秒）（2026-12-25 投稿 https://www.instagram.com/reel/DhX0rkHBRbi/）
 - [x] R2 リール：バンケット（change、27秒・正方形）（2026-12-18 投稿 https://www.instagram.com/reel/DhFmM_2B373/）
